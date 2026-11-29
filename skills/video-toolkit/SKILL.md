@@ -115,6 +115,12 @@ uv run tools/verify_setup.py --json     # prerequisites, keys and endpoints; [x]
 Never run a tool from inside a project directory: tools resolve paths relative to the toolkit root. If your
 runtime can't `cd`, pass `--directory`: `uv run --directory /path/to/toolkit tools/video_job.py ...`.
 
+**In a sandbox whose only way out is an HTTPS proxy** (a Claude Code cloud session, many agent runtimes):
+`bash scripts/cloud-setup.sh` installs everything from the lockfiles, and Remotion renders need
+`REMOTION_CHROME=$PWD/scripts/cloud-chrome.sh`, or Chrome skips the proxy and remote fonts hang the render. Hand
+a finished video over as a link: `uv run tools/r2.py share out/video.mp4` uploads it to the R2 bucket and prints a
+presigned URL. `docs/cloud.md` has the rest.
+
 **No shell at all?** Use the MCP server instead: `uv run --directory /path/to/toolkit --extra mcp tools/video_mcp.py`
 exposes `video_estimate`, `video_submit`, `video_status`, `video_result` and `video_list_presets` over stdio.
 Same flow as below, same JSON.

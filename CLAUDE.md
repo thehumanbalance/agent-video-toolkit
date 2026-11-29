@@ -42,6 +42,35 @@ This command will:
 
 > **Note:** After creating or modifying commands/skills, restart Claude Code to load changes.
 
+## Cloud sessions (Claude Code on the web)
+
+This toolkit runs entirely in a cloud session; `docs/cloud.md` is the full guide, with what was tested and every
+known limit. You are in one when `CLAUDE_CODE_REMOTE` is set or `HTTPS_PROXY` points at `127.0.0.1`.
+
+- **What runs where.** Rendering, FFmpeg, QC and caption alignment run in the container (4 CPU, no GPU). Images,
+  image edits, upscales, music and video clips run on the user's Modal apps (`MODAL_*_ENDPOINT_URL`); voice and
+  Scribe on ElevenLabs; GPU job transfers, renders and project backups in R2 (`R2_*`). All credentials are the
+  environment's variables (and an ElevenLabs network secret the proxy injects). Never write them to a file.
+- **Setup is done before you start.** The environment's setup script runs `scripts/cloud-setup.sh`: `uv sync
+  --locked` with five extras, `npm ci` in every template, Playwright linked to the image's browser. If something
+  is missing, run `bash scripts/cloud-setup.sh` again, then `uv run tools/verify_setup.py`.
+- **Remotion needs `REMOTION_CHROME`** (`scripts/cloud-chrome.sh`, set by the environment): Remotion's Chrome
+  otherwise skips the proxy and any Google Font or remote asset hangs the render. Templates read it in
+  `remotion.config.ts`; elsewhere pass `--browser-executable="$REMOTION_CHROME"`. Render with `--concurrency=4`.
+- **Nothing in the container lasts.** `projects/` is gitignored: back a project up with `uv run tools/r2.py
+  push-project NAME` and restore it with `pull-project NAME` (then `npm ci` in it). Commit toolkit changes.
+- **Deliver a video as a link**: `uv run tools/qc.py --render out/video.mp4 --fix`, then `uv run tools/r2.py share
+  out/video.loudnorm.mp4 --prefix renders/NAME` prints a presigned URL (private bucket, at most 7 days; `r2.py url
+  KEY` signs a new one). Download the link and check it before handing it over.
+- **Review without Studio**: Studio's `localhost` is not reachable from the user's browser. Render stills
+  (`npx remotion still ... --frame=N`) and contact sheets (`tools/contact_sheet.py`) and look at them.
+- **Cannot be done from here**: deploying or redeploying Modal apps (the Modal CLI's gRPC does not pass the proxy;
+  deploy elsewhere and put the URL in the environment), YouTube OAuth login, Blender or Manim (not installed).
+  Not deployed: Qwen3-TTS, SadTalker, SoulX, ProPainter. `upscale.py --model photo` fails on the deployed app; use
+  `general`.
+- **Licences of the deployed models**: FLUX.2-klein-9B and Qwen-Image-2.1 are non-commercial, ElevenLabs is on the
+  free tier (attribution, no commercial use). Say so before a video is used commercially.
+
 ## Templates
 
 Templates live in `templates/`. Most are standalone Remotion projects; concept-explainer-short is pure Python. See registry `templates` section for the full list.
@@ -153,6 +182,7 @@ Read the file before using a tool in its row. Each holds the commands, the choic
 
 | Task | Read |
 |------|------|
+| A cloud session: environment, setup script, credentials, R2 links and backups (`tools/r2.py`), limits | `docs/cloud.md` |
 | Voiceover, 60db, a cloned voice that is flat or rushed, pronunciation | `docs/voiceover.md` |
 | Scene durations, word budgets, `sync_timing.py`, TTS drift, audio-anchored timelines | `docs/timing.md` |
 | `qc.py` (project, `--render`, `--layout`, loudness), sound effects on generated movement | `docs/qc.md` |
