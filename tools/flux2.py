@@ -393,6 +393,10 @@ def generate_image(
             # download succeeded, so the bucket does not grow without bound.
             if result.get("r2_key"):
                 delete_from_r2(result["r2_key"])
+        else:
+            # Keep the R2 object so the paid result can still be fetched.
+            log(f"Download failed; the result is kept in R2 as {result.get('r2_key')}", "error")
+            return None
     else:
         decode_and_save(result["image_base64"], output_path)
 
@@ -497,6 +501,10 @@ def edit_image(
             # download succeeded, so the bucket does not grow without bound.
             if result.get("r2_key"):
                 delete_from_r2(result["r2_key"])
+        else:
+            # Keep the R2 object so the paid result can still be fetched.
+            log(f"Download failed; the result is kept in R2 as {result.get('r2_key')}", "error")
+            return None
     else:
         decode_and_save(result["image_base64"], output_path)
 

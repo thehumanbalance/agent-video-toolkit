@@ -203,6 +203,7 @@ def download_from_url(url: str, output_path: str, verbose: bool = True) -> bool:
         if verbose:
             print(f"Downloading result...", file=sys.stderr)
 
+        Path(output_path).parent.mkdir(parents=True, exist_ok=True)
         response = requests.get(url, stream=True, timeout=300)
         response.raise_for_status()
 

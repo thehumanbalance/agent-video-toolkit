@@ -381,6 +381,10 @@ def generate_music(
             # download succeeded, so the bucket does not grow without bound.
             if result.get("r2_key"):
                 delete_from_r2(result["r2_key"])
+        else:
+            # Keep the R2 object so the paid result can still be fetched.
+            log(f"Download failed; the result is kept in R2 as {result.get('r2_key')}", "error")
+            return None
     elif "audio_base64" in result:
         with open(output_path, "wb") as f:
             f.write(base64.b64decode(result["audio_base64"]))
@@ -481,6 +485,10 @@ def generate_cover(
             # download succeeded, so the bucket does not grow without bound.
             if result.get("r2_key"):
                 delete_from_r2(result["r2_key"])
+        else:
+            # Keep the R2 object so the paid result can still be fetched.
+            log(f"Download failed; the result is kept in R2 as {result.get('r2_key')}", "error")
+            return None
     elif "audio_base64" in result:
         with open(output_path, "wb") as f:
             f.write(base64.b64decode(result["audio_base64"]))
@@ -560,6 +568,10 @@ def extract_stem(
             # download succeeded, so the bucket does not grow without bound.
             if result.get("r2_key"):
                 delete_from_r2(result["r2_key"])
+        else:
+            # Keep the R2 object so the paid result can still be fetched.
+            log(f"Download failed; the result is kept in R2 as {result.get('r2_key')}", "error")
+            return None
     elif "audio_base64" in result:
         with open(output_path, "wb") as f:
             f.write(base64.b64decode(result["audio_base64"]))
