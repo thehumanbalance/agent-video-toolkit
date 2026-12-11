@@ -149,6 +149,22 @@ function measureTexts() {
     const visH = Math.min(r.bottom, H) - Math.max(r.top, 0);
     if (visW <= 0 || visH <= 0) continue; // entirely off screen: not on screen, not a defect
 
+    // Hit testing skips elements with pointer-events: none, which caption layers set, so a caption's
+    // own pill would be missed and the text judged against the page under it. Make the text's own
+    // chain hit-testable while it is measured; other overlays stay as they are.
+    const restore = [];
+    for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+      if (getComputedStyle(e).pointerEvents !== 'none') continue;
+      restore.push([e, e.style.getPropertyValue('pointer-events'), e.style.getPropertyPriority('pointer-events')]);
+      e.style.setProperty('pointer-events', 'auto', 'important');
+    }
+    const unrestore = () => {
+      for (const [e, value, priority] of restore) {
+        if (value) e.style.setProperty('pointer-events', value, priority);
+        else e.style.removeProperty('pointer-events');
+      }
+    };
+
     // Occluded: the first thing at the text's centre that paints is something else (a modal, a
     // card on top). Full-frame layers that paint nothing (cursor, camera) don't count.
     const cx = Math.max(0, Math.min(W - 1, (r.left + r.right) / 2));
@@ -162,7 +178,10 @@ function measureTexts() {
         break;
       }
     }
-    if (occluded) continue;
+    if (occluded) {
+      unrestore();
+      continue;
+    }
 
     const cs = getComputedStyle(el);
     const box = el.getBoundingClientRect();
@@ -212,6 +231,7 @@ function measureTexts() {
       if (s.backgroundImage === 'none' && c && c[3] >= 0.99 && opaque) solidBg = c.slice(0, 3);
       break;
     }
+    unrestore();
 
     out.push({
       text: text.slice(0, 80),
