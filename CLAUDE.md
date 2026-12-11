@@ -50,16 +50,21 @@ known limit. You are in one when `CLAUDE_CODE_REMOTE` is set or `HTTPS_PROXY` po
 - **What runs where.** Rendering, FFmpeg, QC and caption alignment run in the container (4 CPU, no GPU). Images,
   image edits, upscales, music and video clips run on the user's Modal apps (`MODAL_*_ENDPOINT_URL`); voice and
   Scribe on ElevenLabs; GPU job transfers, renders and project backups in R2 (`R2_*`). All credentials are the
-  environment's variables (and an ElevenLabs network secret the proxy injects). Never write them to a file.
-- **Setup is done before you start.** The environment's setup script runs `scripts/cloud-setup.sh`: `uv sync
-  --locked` with five extras, `npm ci` in every template, Playwright linked to the image's browser. If something
-  is missing, run `bash scripts/cloud-setup.sh` again, then `uv run tools/verify_setup.py`.
+  environment's variables (the ElevenLabs key can be a network secret the proxy adds instead). There is no `.env`
+  in a cloud session. Never write a credential to a file, a log or a commit.
+- **Setup is done before you start.** The environment's setup script finds the checkout
+  (`/home/user/agent-video-toolkit`) and runs `scripts/cloud-setup.sh`: `uv sync --locked` with five extras,
+  `npm ci` in every template, Playwright linked to the image's browser. If something is missing, run
+  `bash scripts/cloud-setup.sh` again, then `uv run tools/verify_setup.py`.
 - **Remotion needs `REMOTION_CHROME`** (`scripts/cloud-chrome.sh`, set by the environment): Remotion's Chrome
-  otherwise skips the proxy and any Google Font or remote asset hangs the render. Templates read it in
+  otherwise skips the proxy and any Google Font or remote asset fails the render. Templates read it in
   `remotion.config.ts`; elsewhere pass `--browser-executable="$REMOTION_CHROME"`. Render with `--concurrency=4`.
 - **Nothing in the container lasts.** `projects/` is gitignored: back a project up with `uv run tools/r2.py
-  push-project NAME` and restore it with `pull-project NAME` (then `npm ci` in it). Commit toolkit changes.
-- **Deliver a video as a link**: `uv run tools/qc.py --render out/video.mp4 --fix`, then `uv run tools/r2.py share
+  push-project NAME` and restore it with `pull-project NAME` (then `npm ci` in it). A private brand or kit lives in
+  R2, never in this public repository: `r2.py pull-dir brands/NAME` brings it back and keeps it out of git,
+  `push-dir` saves changes. Commit toolkit changes.
+- **Deliver a video as a link**: `uv run tools/qc.py --render out/video.mp4 --fix` (without `--project`, which
+  would also rewrite the project's audio files), then `uv run tools/r2.py share
   out/video.loudnorm.mp4 --prefix renders/NAME` prints a presigned URL (private bucket, at most 7 days; `r2.py url
   KEY` signs a new one). Download the link and check it before handing it over.
 - **Review without Studio**: Studio's `localhost` is not reachable from the user's browser. Render stills
@@ -68,8 +73,12 @@ known limit. You are in one when `CLAUDE_CODE_REMOTE` is set or `HTTPS_PROXY` po
   deploy elsewhere and put the URL in the environment), YouTube OAuth login, Blender or Manim (not installed).
   Not deployed: Qwen3-TTS, SadTalker, SoulX, ProPainter. `upscale.py --model photo` fails on the deployed app; use
   `general`.
-- **Licences of the deployed models**: FLUX.2-klein-9B and Qwen-Image-2.1 are non-commercial, ElevenLabs is on the
-  free tier (attribution, no commercial use). Say so before a video is used commercially.
+- **Licences of the deployed models**: FLUX.2-klein-9B and Qwen-Image-2.1 are non-commercial, LTX-2.5 is free
+  below $10M revenue, ElevenLabs is on the free tier (attribution, no commercial use). Say so before a video is used
+  commercially.
+- **Gotchas found in testing**: LTX clips carry a generated soundtrack (play them `muted`); image edit returns a
+  smaller image than it was given; the `general` upscaler smooths skin, so skip it when the source already covers
+  the frame.
 
 ## Templates
 

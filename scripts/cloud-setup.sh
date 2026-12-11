@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Set up claude-code-video-toolkit in a cloud session (Claude Code on the web) or on a fresh Linux box.
+# Set up agent-video-toolkit in a cloud session (Claude Code on the web) or on a fresh Linux box.
 #
 # Versions come from the lockfiles: uv.lock and .python-version for Python, each package-lock.json for
 # Remotion and the rest of the Node side. This script pins uv itself and adds nothing unpinned.
