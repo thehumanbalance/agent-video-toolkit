@@ -13,6 +13,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with th
 - Browser demo recording with Playwright
 - Asset processing with FFmpeg
 
+## The channel these videos are for
+
+This fork makes videos for **The Human Balance**, a physiotherapy and rehabilitation centre. Its social name is The
+Human Balance and its bio line is "Every Movement Matters". The brand profile is private, so it lives in R2 and not
+in this repository: before planning, scripting or rendering a video, bring it back and read it.
+
+```bash
+uv run tools/r2.py pull-dir brands/the-human-balance
+```
+
+`brands/the-human-balance/README.md` holds the real logo files and how to use them, the colours and typefaces
+measured from the logo and the brand's first video, notes on every video made so far, and what in R2 is out of date.
+Its house style is `copy.md`, checked by `uv run tools/copy_lint.py --brand the-human-balance`. Use this brand for
+every video unless the user names another, and never invent a logo, a bio line or an @handle for it (an earlier
+session invented a logo and got the bio line wrong).
+
 ## Registry
 
 `_internal/toolkit-registry.json` is the canonical source for all skills, commands, tools, templates, components, transitions, and cloud endpoints — including their paths, status, options, presets, and env vars. Consult it for structured data. This file focuses on **workflow guidance, patterns, and knowledge** that the registry can't capture.
