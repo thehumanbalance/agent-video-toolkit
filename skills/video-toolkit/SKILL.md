@@ -117,9 +117,10 @@ runtime can't `cd`, pass `--directory`: `uv run --directory /path/to/toolkit too
 
 **In a sandbox whose only way out is an HTTPS proxy** (a Claude Code cloud session, many agent runtimes):
 `bash scripts/cloud-setup.sh` installs everything from the lockfiles, and Remotion renders need
-`REMOTION_CHROME=$PWD/scripts/cloud-chrome.sh`, or Chrome skips the proxy and remote fonts hang the render. Hand
+`REMOTION_CHROME=$PWD/scripts/cloud-chrome.sh`, or Chrome skips the proxy and remote fonts fail the render. Hand
 a finished video over as a link: `uv run tools/r2.py share out/video.mp4` uploads it to the R2 bucket and prints a
-presigned URL. `docs/cloud.md` has the rest.
+presigned URL. A private brand or kit stays in R2 too: `uv run tools/r2.py pull-dir brands/NAME` brings it into the
+toolkit and keeps it out of git. `docs/cloud.md` has the rest.
 
 **No shell at all?** Use the MCP server instead: `uv run --directory /path/to/toolkit --extra mcp tools/video_mcp.py`
 exposes `video_estimate`, `video_submit`, `video_status`, `video_result` and `video_list_presets` over stdio.

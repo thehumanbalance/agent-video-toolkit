@@ -1316,13 +1316,13 @@
     },
     "r2": {
       "path": "tools/r2.py",
-      "description": "Cloudflare R2 from the command line: upload a render and print a presigned download link (private bucket, up to 7 days), re-sign a link, list and delete objects, and back up or restore a whole project (push-project, pull-project) so it outlives a cloud session's container",
-      "usage": "uv run tools/r2.py share out/video.mp4 --prefix renders/NAME | url KEY --expires 3d | ls | push-project NAME | pull-project NAME",
+      "description": "Cloudflare R2 from the command line: upload a render and print a presigned download link (private bucket, up to 7 days), re-sign a link, list and delete objects, back up or restore a whole project (push-project, pull-project) so it outlives a cloud session's container, and keep a private folder such as a brand or kit in R2 instead of a public repository (push-dir, pull-dir: changed files only, kept out of git)",
+      "usage": "uv run tools/r2.py share out/video.mp4 --prefix renders/NAME | url KEY --expires 3d | ls | push-project NAME | pull-project NAME | push-dir brands/NAME | pull-dir brands/NAME",
       "status": "beta",
       "category": "setup",
       "note": "Uses the R2_* variables the cloud GPU tools already read. Cloud workflow: docs/cloud.md.",
       "created": "2026-11-29",
-      "updated": "2026-11-29"
+      "updated": "2026-12-11"
     }
   },
   "optionalComponents": {
